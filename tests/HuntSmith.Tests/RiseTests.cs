@@ -50,8 +50,8 @@ public sealed class RiseTests
     public async Task RiseRegistrationAndDeployment()
     {
         (GameModCatalog? catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler>? handlers) = RiseModRegistration.Create(ResourceRoot());
-        Assert.Equal(21, catalog.GetMods("rise").Count);
-        Assert.Equal(21, handlers.Count);
+        Assert.Equal(22, catalog.GetMods("rise").Count);
+        Assert.Equal(22, handlers.Count);
         Assert.Empty(catalog.GetMods("other"));
         Assert.DoesNotContain(("rise", "kill-cam"), handlers.Keys);
         ModItemModel mod = catalog.GetMods("rise")[0];
@@ -97,6 +97,49 @@ public sealed class RiseTests
             Assert.Equal(await File.ReadAllBytesAsync(source), await File.ReadAllBytesAsync(deployed));
             Assert.Equal(ModOperationCode.Succeeded, (await handler.UninstallAsync(context, default)).Code);
             Assert.False(File.Exists(deployed));
+        }
+        finally { game.Delete(true); }
+    }
+
+    [Fact]
+    public async Task RescueQuestBrowserDeploysCompleteResourceTree()
+    {
+        (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
+            RiseModRegistration.Create(ResourceRoot());
+        ModItemModel mod = Assert.Single(catalog.GetMods("rise"), entry => entry.Id == "rescue-quest-browser");
+        Assert.Equal("Rescue Quest Browser", mod.Name);
+        Assert.Equal("1.3", mod.Version);
+        Assert.Equal(["reframework"], mod.PrerequisiteIds);
+        Assert.Equal(
+            "This mod gives you a Join Request quest list, kind of like the SOS list in Monster Hunter: World. You can browse joinable  quests, filter them, and just click the one to join.",
+            mod.Description);
+        Assert.Equal(
+            "Regular Quests: Filter All / Master Rank / High Rank / Low Rank Hub Quests, optionally only include Event Quests, or switch to Anomaly Quests.\n" +
+            "Anomaly Investigations: Filter by LV range, monster name, and Anomaly materials.\n" +
+            "Quest Board: Search, browse the list, and click to join.",
+            mod.Details);
+
+        DirectoryInfo game = Directory.CreateTempSubdirectory();
+        try
+        {
+            IModHandler handler = handlers[("rise", mod.Id)];
+            ModOperationContext context = new(new GameInstallation("rise", "test", game.FullName), mod);
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.InstallAsync(context, default)).Code);
+
+            foreach (string relativePath in new[]
+            {
+                Path.Combine("reframework", "autorun", "RescueQuestBrowser.lua"),
+                Path.Combine("reframework", "plugins", "RescueNative.dll")
+            })
+            {
+                Assert.Equal(
+                    await File.ReadAllBytesAsync(Path.Combine(ResourceRoot(), "RescueQuestBrowser", relativePath)),
+                    await File.ReadAllBytesAsync(Path.Combine(game.FullName, relativePath)));
+            }
+
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.UninstallAsync(context, default)).Code);
+            Assert.False(File.Exists(Path.Combine(game.FullName, "reframework", "autorun", "RescueQuestBrowser.lua")));
+            Assert.False(File.Exists(Path.Combine(game.FullName, "reframework", "plugins", "RescueNative.dll")));
         }
         finally { game.Delete(true); }
     }

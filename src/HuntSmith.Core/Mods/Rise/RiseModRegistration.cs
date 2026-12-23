@@ -38,6 +38,12 @@ public static class RiseModRegistration
 
         Fixed("reframework", "REFramework", "Modding framework for Rise.", "REFramework");
         Fixed("reframework-direct2d", "REFramework Direct2D", "Direct2D drawing support.", "REFramework Direct2D");
+        Fixed("rescue-quest-browser", "Rescue Quest Browser",
+            "This mod gives you a Join Request quest list, kind of like the SOS list in Monster Hunter: World. You can browse joinable  quests, filter them, and just click the one to join.",
+            "RescueQuestBrowser", prerequisites: ["reframework"],
+            details: "Regular Quests: Filter All / Master Rank / High Rank / Low Rank Hub Quests, optionally only include Event Quests, or switch to Anomaly Quests.\n" +
+                "Anomaly Investigations: Filter by LV range, monster name, and Anomaly materials.\n" +
+                "Quest Board: Search, browse the list, and click to join.");
         Add("teleport", "Teleport", "Teleport using a configurable gesture.", new TeleportHandler(root, stateStore), frameworks,
             "You are invincible for three seconds after arriving.\nThe monster will not become alerted.");
         Fixed("spirit-birds", "Spirit Birds", "Changes Spiribird behavior.", "Spirit Birds", autorun, frameworks);
