@@ -64,6 +64,8 @@ public static class RiseModRegistration
         Fixed("reward-multiplier", "Reward Multiplier",
             "Lets you modify game reward multipliers for money, Kamura Points, EXP, Master Rank EXP, and Anomaly Research Points.",
             "Reward Multiplier", prerequisites: ["reframework"]);
+        Fixed("cart-harder", "Cart Harder", "Set quest faints to any value.", "CartHarder",
+            prerequisites: ["reframework"]);
         Fixed("charm-editor", "Charm Editor", "Adds a charm editor.", "Charm Editor", "reframework/plugins", frameworks,
             "Features:\n" +
             "- Edit charms: rarity, skills, skill levels, and slots.\n" +

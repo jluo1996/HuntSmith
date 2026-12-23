@@ -43,6 +43,7 @@ HuntSmith includes mod support for Rise such as:
 - Auto Cohoot Nest
 - Item Set Auto Resupply
 - Auto Likes
+- Cart Harder
 - Dango and startup behavior mods
 
 Available mod options and prerequisites can vary. HuntSmith will identify when a prerequisite, such as REFramework, needs to be installed first.

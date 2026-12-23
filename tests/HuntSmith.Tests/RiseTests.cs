@@ -50,8 +50,8 @@ public sealed class RiseTests
     public async Task RiseRegistrationAndDeployment()
     {
         (GameModCatalog? catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler>? handlers) = RiseModRegistration.Create(ResourceRoot());
-        Assert.Equal(20, catalog.GetMods("rise").Count);
-        Assert.Equal(20, handlers.Count);
+        Assert.Equal(21, catalog.GetMods("rise").Count);
+        Assert.Equal(21, handlers.Count);
         Assert.Empty(catalog.GetMods("other"));
         Assert.DoesNotContain(("rise", "kill-cam"), handlers.Keys);
         ModItemModel mod = catalog.GetMods("rise")[0];
@@ -137,6 +137,34 @@ public sealed class RiseTests
             Assert.Equal(ModOperationCode.Succeeded, (await handler.UninstallAsync(context, default)).Code);
             Assert.False(File.Exists(Path.Combine(game.FullName, "reframework", "autorun", "Reward Multiplier.lua")));
             Assert.False(File.Exists(Path.Combine(game.FullName, "reframework", "data", "Reward Multiplier", "config.json")));
+        }
+        finally { game.Delete(true); }
+    }
+
+    [Fact]
+    public async Task CartHarderDeploysToReframeworkAutorun()
+    {
+        (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
+            RiseModRegistration.Create(ResourceRoot());
+        ModItemModel mod = Assert.Single(catalog.GetMods("rise"), entry => entry.Id == "cart-harder");
+        Assert.Equal("Cart Harder", mod.Name);
+        Assert.Equal("1.0", mod.Version);
+        Assert.Equal(["reframework"], mod.PrerequisiteIds);
+        Assert.Equal("Set quest faints to any value.", mod.Description);
+        Assert.Empty(mod.Details);
+
+        DirectoryInfo game = Directory.CreateTempSubdirectory();
+        try
+        {
+            IModHandler handler = handlers[("rise", mod.Id)];
+            ModOperationContext context = new(new GameInstallation("rise", "test", game.FullName), mod);
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.InstallAsync(context, default)).Code);
+
+            string source = Path.Combine(ResourceRoot(), "CartHarder", "reframework", "autorun", "CartHarder.lua");
+            string deployed = Path.Combine(game.FullName, "reframework", "autorun", "CartHarder.lua");
+            Assert.Equal(await File.ReadAllBytesAsync(source), await File.ReadAllBytesAsync(deployed));
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.UninstallAsync(context, default)).Code);
+            Assert.False(File.Exists(deployed));
         }
         finally { game.Delete(true); }
     }
