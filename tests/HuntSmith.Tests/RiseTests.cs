@@ -107,7 +107,7 @@ public sealed class RiseTests
         (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
             RiseModRegistration.Create(ResourceRoot());
         ModItemModel mod = Assert.Single(catalog.GetMods("rise"), entry => entry.Id == "rescue-quest-browser");
-        Assert.Equal("Rescue Quest Browser", mod.Name);
+        Assert.Equal("Rescue Quest Browser (beta)", mod.Name);
         Assert.Equal("1.3", mod.Version);
         Assert.Equal(["reframework"], mod.PrerequisiteIds);
         Assert.Equal(

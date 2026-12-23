@@ -38,7 +38,7 @@ public static class RiseModRegistration
 
         Fixed("reframework", "REFramework", "Modding framework for Rise.", "REFramework");
         Fixed("reframework-direct2d", "REFramework Direct2D", "Direct2D drawing support.", "REFramework Direct2D");
-        Fixed("rescue-quest-browser", "Rescue Quest Browser",
+        Fixed("rescue-quest-browser", "Rescue Quest Browser (beta)",
             "This mod gives you a Join Request quest list, kind of like the SOS list in Monster Hunter: World. You can browse joinable  quests, filter them, and just click the one to join.",
             "RescueQuestBrowser", prerequisites: ["reframework"],
             details: "Regular Quests: Filter All / Master Rank / High Rank / Low Rank Hub Quests, optionally only include Event Quests, or switch to Anomaly Quests.\n" +
