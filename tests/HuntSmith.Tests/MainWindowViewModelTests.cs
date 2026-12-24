@@ -8,6 +8,56 @@ using Xunit;
 public class MainWindowViewModelTests
 {
     [Fact]
+    public void ModsSortByStatusByDefaultThenNameAndCanSortByName()
+    {
+        GameDefinition rise = new("rise", "Rise");
+        ModItemModel zulu = new("rise", "zulu", "Zulu", "");
+        ModItemModel alpha = new("rise", "alpha", "Alpha", "");
+        ModItemModel middle = new("rise", "middle", "Middle", "");
+        GameModCatalog catalog = new([rise], [zulu, alpha, middle]);
+        Dictionary<(string, string), IModHandler> handlers = [];
+        GameInstallationResolver resolver = new(new Dictionary<string, string>());
+        ModOperationService operations = new(catalog, handlers, NullLogger<ModOperationService>.Instance, resolver);
+        MainWindowViewModel model = new(catalog, handlers, operations, resolver, AppContext.BaseDirectory,
+            NullLogger<MainWindowViewModel>.Instance, "");
+
+        model.Mods.Single(row => row.Model.Id == "zulu").Status = ModInstallationStatus.UpdateAvailable;
+        model.Mods.Single(row => row.Model.Id == "middle").Status = ModInstallationStatus.UpdateAvailable;
+        model.Mods.Single(row => row.Model.Id == "alpha").Status = ModInstallationStatus.Installed;
+
+        model.SortField = ModSortField.Name;
+        model.SortByStatusCommand.Execute(null);
+        Assert.Equal(["middle", "zulu", "alpha"], model.Mods.Select(row => row.Model.Id));
+
+        model.SortByNameCommand.Execute(null);
+        Assert.Equal(["alpha", "middle", "zulu"], model.Mods.Select(row => row.Model.Id));
+
+        model.ToggleSortDirectionCommand.Execute(null);
+        Assert.Equal(["zulu", "middle", "alpha"], model.Mods.Select(row => row.Model.Id));
+    }
+
+    [Fact]
+    public void ChangingSortDirectionReordersStatusRows()
+    {
+        GameDefinition rise = new("rise", "Rise");
+        ModItemModel available = new("rise", "available", "Available", "");
+        ModItemModel installed = new("rise", "installed", "Installed", "");
+        GameModCatalog catalog = new([rise], [available, installed]);
+        Dictionary<(string, string), IModHandler> handlers = [];
+        GameInstallationResolver resolver = new(new Dictionary<string, string>());
+        ModOperationService operations = new(catalog, handlers, NullLogger<ModOperationService>.Instance, resolver);
+        MainWindowViewModel model = new(catalog, handlers, operations, resolver, AppContext.BaseDirectory,
+            NullLogger<MainWindowViewModel>.Instance, "");
+
+        model.Mods.Single(row => row.Model.Id == "available").Status = ModInstallationStatus.UpdateAvailable;
+        model.Mods.Single(row => row.Model.Id == "installed").Status = ModInstallationStatus.Installed;
+
+        model.ToggleSortDirectionCommand.Execute(null);
+        Assert.Equal(["installed", "available"], model.Mods.Select(row => row.Model.Id));
+        Assert.False(model.SortAscending);
+    }
+
+    [Fact]
     public void ModDetailsAndRequirementsExpandOneRowAtATime()
     {
         GameDefinition rise = new("rise", "Rise");

@@ -81,9 +81,16 @@
                            VerticalAlignment="Center"/>
             </DockPanel>
         </StackPanel>
-        <ListBox Grid.Row="1" ItemsSource="{Binding Mods}" IsEnabled="{Binding Idle}" SelectionChanged="ModRowChanged"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" BorderThickness="0" MinHeight="210"
-                 HorizontalContentAlignment="Stretch" VirtualizingPanel.ScrollUnit="Pixel">
+        <DockPanel Grid.Row="1">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Sort:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <Button Content="{Binding SortNameText}" Command="{Binding SortByNameCommand}"/>
+                <Button Content="{Binding SortStatusText}" Command="{Binding SortByStatusCommand}"/>
+                <Button Content="{Binding SortDirectionText}" Command="{Binding ToggleSortDirectionCommand}" Margin="0"/>
+            </StackPanel>
+            <ListBox ItemsSource="{Binding Mods}" IsEnabled="{Binding Idle}" SelectionChanged="ModRowChanged"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" BorderThickness="0" MinHeight="210"
+                     HorizontalContentAlignment="Stretch" VirtualizingPanel.ScrollUnit="Pixel">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <Border Padding="10" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
@@ -185,7 +192,8 @@
                     </Border>
                 </DataTemplate>
             </ListBox.ItemTemplate>
-        </ListBox>
+            </ListBox>
+        </DockPanel>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0" IsEnabled="{Binding Idle}">
             <Button Content="Select all" Command="{Binding SelectAllCommand}"/>

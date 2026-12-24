@@ -12,6 +12,12 @@ using System.IO;
 
 namespace HuntSmith.ViewModels;
 
+public enum ModSortField
+{
+    Name,
+    Status
+}
+
 public partial class MainWindowViewModel : ObservableObject
 {
     private readonly GameModCatalog catalog;
@@ -30,6 +36,11 @@ public partial class MainWindowViewModel : ObservableObject
     private ModItemViewModel? expandedModRow;
     private GameInstallation? installation;
     private CancellationTokenSource? refresh;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(SortNameActive), nameof(SortStatusActive),
+        nameof(SortNameText), nameof(SortStatusText))]
+    private ModSortField sortField = ModSortField.Status;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(SortDirectionText))]
+    private bool sortAscending = true;
 
     public MainWindowViewModel(GameModCatalog catalog, IReadOnlyDictionary<(string, string), IModHandler> handlers,
         ModOperationService operations, GameInstallationResolver resolver, string resourceRoot,
@@ -77,6 +88,51 @@ public partial class MainWindowViewModel : ObservableObject
     public IReadOnlyList<GameDefinition> Games => catalog.Games;
     public ObservableCollection<ModItemViewModel> Mods { get; } = [];
     public ObservableCollection<string> Results { get; } = [];
+    public bool SortNameActive => SortField == ModSortField.Name;
+    public bool SortStatusActive => SortField == ModSortField.Status;
+    public string SortNameText => SortNameActive ? $"Name {(SortAscending ? "↑" : "↓")}" : "Name";
+    public string SortStatusText => SortStatusActive ? $"Status {(SortAscending ? "↑" : "↓")}" : "Status";
+    public string SortDirectionText => SortAscending ? "Ascending" : "Descending";
+
+    [RelayCommand]
+    private void SortByName()
+    {
+        if (SortField == ModSortField.Name)
+        {
+            SortAscending = !SortAscending;
+        }
+        else
+        {
+            SortField = ModSortField.Name;
+            SortAscending = true;
+        }
+        LogInteraction("Sorted mods", "Name");
+        ApplySorting();
+    }
+
+    [RelayCommand]
+    private void SortByStatus()
+    {
+        if (SortField == ModSortField.Status)
+        {
+            SortAscending = !SortAscending;
+        }
+        else
+        {
+            SortField = ModSortField.Status;
+            SortAscending = true;
+        }
+        LogInteraction("Sorted mods", "Status");
+        ApplySorting();
+    }
+
+    [RelayCommand]
+    private void ToggleSortDirection()
+    {
+        SortAscending = !SortAscending;
+        LogInteraction("Changed mod sort direction", SortDirectionText);
+        ApplySorting();
+    }
 
     [ObservableProperty] private GameDefinition? selectedGame;
     [ObservableProperty] private string folder = "No game folder selected";
@@ -294,8 +350,56 @@ public partial class MainWindowViewModel : ObservableObject
                 Mods.Add(row);
             }
         }
+        ApplySorting();
         OnPropertyChanged(nameof(CanWrite));
         return installation is null ? Task.CompletedTask : RefreshAsync();
+    }
+
+    private void ApplySorting()
+    {
+        if (Mods.Count < 2)
+        {
+            return;
+        }
+
+        ModItemViewModel[] ordered = SortField switch
+        {
+            ModSortField.Status when SortAscending =>
+                Mods.OrderBy(row => StatusSortRank(row.Status))
+                    .ThenBy(row => row.Model.Name, StringComparer.OrdinalIgnoreCase).ToArray(),
+            ModSortField.Status =>
+                Mods.OrderByDescending(row => StatusSortRank(row.Status))
+                    .ThenByDescending(row => row.Model.Name, StringComparer.OrdinalIgnoreCase).ToArray(),
+            _ when SortAscending =>
+                Mods.OrderBy(row => row.Model.Name, StringComparer.OrdinalIgnoreCase).ToArray(),
+            _ =>
+                Mods.OrderByDescending(row => row.Model.Name, StringComparer.OrdinalIgnoreCase).ToArray()
+        };
+        for (int index = 0; index < ordered.Length; index++)
+        {
+            ModItemViewModel row = ordered[index];
+            int currentIndex = Mods.IndexOf(row);
+            if (currentIndex != index)
+            {
+                Mods.Move(currentIndex, index);
+            }
+        }
+    }
+
+    private static int StatusSortRank(ModInstallationStatus status)
+    {
+        return status switch
+        {
+            ModInstallationStatus.UpdateAvailable => 0,
+            ModInstallationStatus.Modified => 1,
+            ModInstallationStatus.NotInstalled => 2,
+            ModInstallationStatus.Partial => 3,
+            ModInstallationStatus.Unknown => 4,
+            ModInstallationStatus.Installed => 5,
+            ModInstallationStatus.Legacy => 6,
+            ModInstallationStatus.NewerVersion => 7,
+            _ => 8
+        };
     }
 
     private void OnModItemPropertyChanged(ModItemViewModel row, PropertyChangedEventArgs e)
@@ -377,6 +481,7 @@ public partial class MainWindowViewModel : ObservableObject
             }
             if (!request.IsCancellationRequested)
             {
+                ApplySorting();
                 logger.LogInformation(AppLog.Display, "Mod status refreshed.");
             }
         }
