@@ -134,16 +134,24 @@ public static class WorldModRegistration
                 "- Fast return timer skip\n" +
                 "- Keyboard and controller support\n" +
                 "- XInput-based controller input\n" +
-                "- Lightweight DLL\n" +
                 "- No chat message display",
             PrerequisiteIds = ["strackers-loader"]
         };
         IModHandler fastReturnHandler =
             new PayloadHandler([() => FileDeployment.Load(root, "FastResult", "")], stateStore);
 
+        ModItemModel freeEverything = CreateMod("free-everything", "Free Everything",
+            "Includes free armor, layered armor, charms, augments, custom augments, deliveries, layered weapons, palico armor, palico weapons, pendants, weapons, melder, shop, and Safi upgrades. Zenny/RP no longer required.") with
+        {
+            Details = "Note: Since Safi's weapon upgrades only cost 1 now, if you use a rigid or pure dracolite you will have to sit there getting the upgrade screen 50 or 100 times.",
+            PrerequisiteIds = ["strackers-loader"]
+        };
+        IModHandler freeEverythingHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "Free Everything", "")], stateStore);
+
         versions.ValidateAllUsed();
         return (new GameModCatalog([new(game, "Monster Hunter: World")],
-                [loader, seamlessCoop, unlockAllLayeredArmors, cameraDistanceChange, oneTouchGathering, facilityDialoguesSkip, bowTeleport, monsterLocationReveal, animationSkip, fastReturn]),
+                [loader, seamlessCoop, unlockAllLayeredArmors, cameraDistanceChange, oneTouchGathering, facilityDialoguesSkip, bowTeleport, monsterLocationReveal, animationSkip, fastReturn, freeEverything]),
             new Dictionary<(string GameId, string ModId), IModHandler>
             {
                 [(game, loader.Id)] = loaderHandler,
@@ -155,7 +163,8 @@ public static class WorldModRegistration
                 [(game, bowTeleport.Id)] = bowTeleportHandler,
                 [(game, monsterLocationReveal.Id)] = monsterLocationRevealHandler,
                 [(game, animationSkip.Id)] = animationSkipHandler,
-                [(game, fastReturn.Id)] = fastReturnHandler
+                [(game, fastReturn.Id)] = fastReturnHandler,
+                [(game, freeEverything.Id)] = freeEverythingHandler
             });
     }
 }
