@@ -23,7 +23,7 @@ public sealed class WorldTests
     {
         (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
             WorldModRegistration.Create(ResourceRoot());
-        Assert.Equal(10, catalog.GetMods("world").Count);
+        Assert.Equal(11, catalog.GetMods("world").Count);
         ModItemModel mod = catalog.GetMods("world")[0];
         Assert.Equal("strackers-loader", mod.Id);
         Assert.Equal("Stracker's Loader", mod.Name);
@@ -247,7 +247,7 @@ public sealed class WorldTests
     {
         (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
             WorldModRegistration.Create(ResourceRoot());
-        Assert.Equal(10, catalog.GetMods("world").Count);
+        Assert.Equal(11, catalog.GetMods("world").Count);
         ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "bow-teleport");
         Assert.Equal("Bow Teleport", mod.Name);
         Assert.Equal("Teleport to targeted monster with bow gesture.", mod.Description);
@@ -279,7 +279,7 @@ public sealed class WorldTests
     {
         (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
             WorldModRegistration.Create(ResourceRoot());
-        Assert.Equal(10, catalog.GetMods("world").Count);
+        Assert.Equal(11, catalog.GetMods("world").Count);
         ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "monster-location-reveal");
         Assert.Equal("Monster Location Reveal", mod.Name);
         Assert.Equal("Reveal monster locations before finding them.", mod.Description);
@@ -318,7 +318,7 @@ public sealed class WorldTests
     {
         (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
             WorldModRegistration.Create(ResourceRoot());
-        Assert.Equal(10, catalog.GetMods("world").Count);
+        Assert.Equal(11, catalog.GetMods("world").Count);
         ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "animation-skip");
         Assert.Equal("Animation Skip", mod.Name);
         Assert.Equal("Skips animations between menus, before and after loading screens, when choosing a quest, etc.", mod.Description);
@@ -359,7 +359,7 @@ public sealed class WorldTests
     {
         (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
             WorldModRegistration.Create(ResourceRoot());
-        Assert.Equal(10, catalog.GetMods("world").Count);
+        Assert.Equal(11, catalog.GetMods("world").Count);
         ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "fast-return");
         Assert.Equal("Fast Return", mod.Name);
         Assert.Equal("Skip the quest return timer.", mod.Description);
@@ -374,7 +374,6 @@ public sealed class WorldTests
             "- Fast return timer skip\n" +
             "- Keyboard and controller support\n" +
             "- XInput-based controller input\n" +
-            "- Lightweight DLL\n" +
             "- No chat message display",
             mod.Details);
         Assert.Equal(new[] { "strackers-loader" }, mod.PrerequisiteIds);
@@ -392,6 +391,46 @@ public sealed class WorldTests
             Assert.Equal(
                 await File.ReadAllBytesAsync(Path.Combine(ResourceRoot(), "FastResult", relativePath)),
                 await File.ReadAllBytesAsync(Path.Combine(game.FullName, relativePath)));
+
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.UninstallAsync(context, default)).Code);
+            Assert.Equal(ModInstallationStatus.NotInstalled, await handler.CheckInstallationStatusAsync(context, default));
+            Assert.Empty(game.GetFiles("*", SearchOption.AllDirectories));
+        }
+        finally { game.Delete(true); }
+    }
+
+    [Fact]
+    public async Task FreeEverythingRegistrationAndDeployment()
+    {
+        (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
+            WorldModRegistration.Create(ResourceRoot());
+        Assert.Equal(11, catalog.GetMods("world").Count);
+        ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "free-everything");
+        Assert.Equal("Free Everything", mod.Name);
+        Assert.Equal("Includes free armor, layered armor, charms, augments, custom augments, deliveries, layered weapons, palico armor, palico weapons, pendants, weapons, melder, shop, and Safi upgrades. Zenny/RP no longer required.", mod.Description);
+        Assert.Equal("1.7", mod.Version);
+        Assert.Equal(
+            "Note: Since Safi's weapon upgrades only cost 1 now, if you use a rigid or pure dracolite you will have to sit there getting the upgrade screen 50 or 100 times.",
+            mod.Details);
+        Assert.Equal(new[] { "strackers-loader" }, mod.PrerequisiteIds);
+
+        string resourceDirectory = Path.Combine(ResourceRoot(), "Free Everything");
+        DirectoryInfo game = Directory.CreateTempSubdirectory();
+        try
+        {
+            ModOperationContext context = new(new GameInstallation("world", "test", game.FullName), mod);
+            IModHandler handler = handlers[("world", mod.Id)];
+            Assert.Equal(ModInstallationStatus.NotInstalled, await handler.CheckInstallationStatusAsync(context, default));
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.InstallAsync(context, default)).Code);
+            Assert.Equal(ModInstallationStatus.Installed, await handler.CheckInstallationStatusAsync(context, default));
+
+            foreach (string sourcePath in Directory.GetFiles(resourceDirectory, "*", SearchOption.AllDirectories))
+            {
+                string relativePath = Path.GetRelativePath(resourceDirectory, sourcePath);
+                Assert.Equal(
+                    await File.ReadAllBytesAsync(sourcePath),
+                    await File.ReadAllBytesAsync(Path.Combine(game.FullName, relativePath)));
+            }
 
             Assert.Equal(ModOperationCode.Succeeded, (await handler.UninstallAsync(context, default)).Code);
             Assert.Equal(ModInstallationStatus.NotInstalled, await handler.CheckInstallationStatusAsync(context, default));
