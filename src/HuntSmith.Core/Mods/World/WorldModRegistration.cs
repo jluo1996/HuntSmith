@@ -48,11 +48,6 @@ public static class WorldModRegistration
         };
         IModHandler seamlessCoopHandler = new PayloadHandler([() => FileDeployment.Load(root, "Seamless Coop", "")], stateStore);
 
-        ModItemModel unlockAllLayeredArmors = CreateMod("unlock-all-layered-armors", "Unlock All Layered Armors (beta)",
-            "Unlock all layered armors as soon as you unlock the layered armor feature. NOTE: This requires Iceborne and unlocking the guiding lands.");
-        IModHandler unlockAllLayeredArmorsHandler =
-            new PayloadHandler([() => FileDeployment.Load(root, "Unlock all layered armors", "")], stateStore);
-
         ModItemModel cameraDistanceChange = CreateMod("camera-distance-change", "Camera Distance Change",
             "Changes FOV.") with
         {
@@ -151,12 +146,11 @@ public static class WorldModRegistration
 
         versions.ValidateAllUsed();
         return (new GameModCatalog([new(game, "Monster Hunter: World")],
-                [loader, seamlessCoop, unlockAllLayeredArmors, cameraDistanceChange, oneTouchGathering, facilityDialoguesSkip, bowTeleport, monsterLocationReveal, animationSkip, fastReturn, freeEverything]),
+                [loader, seamlessCoop, cameraDistanceChange, oneTouchGathering, facilityDialoguesSkip, bowTeleport, monsterLocationReveal, animationSkip, fastReturn, freeEverything]),
             new Dictionary<(string GameId, string ModId), IModHandler>
             {
                 [(game, loader.Id)] = loaderHandler,
                 [(game, seamlessCoop.Id)] = seamlessCoopHandler,
-                [(game, unlockAllLayeredArmors.Id)] = unlockAllLayeredArmorsHandler,
                 [(game, cameraDistanceChange.Id)] = cameraDistanceChangeHandler,
                 [(game, oneTouchGathering.Id)] = oneTouchGatheringHandler,
                 [(game, facilityDialoguesSkip.Id)] = facilityDialoguesSkipHandler,
