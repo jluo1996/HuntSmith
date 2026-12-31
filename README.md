@@ -54,7 +54,6 @@ HuntSmith includes mod support for World such as:
 
 - Stracker's Loader
 - Seamless Coop
-- Unlock All Layered Armors
 - Camera Distance Change
 - One-Touch Gathering
 - Facility Dialogues Skip
