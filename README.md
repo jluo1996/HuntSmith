@@ -1,5 +1,7 @@
 # HuntSmith
 
+[![CI](https://github.com/jluo1996/HuntSmith/actions/workflows/ci.yml/badge.svg)](https://github.com/jluo1996/HuntSmith/actions/workflows/ci.yml)
+
 HuntSmith is a simple mod manager for **Monster Hunter Rise** and **Monster Hunter: World** on Windows.
 
 Select a game, choose the mods you want, and let HuntSmith install or remove them in the correct game folder. HuntSmith provides clear installation status, prerequisite checks, game-folder detection, and built-in tools for backup, updates, and troubleshooting.
