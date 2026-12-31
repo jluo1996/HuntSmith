@@ -35,6 +35,7 @@
       </Component>
     </DirectoryRef>
 
+    <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
     <ui:WixUI Id="WixUI_Minimal" />
 
     <UI>
