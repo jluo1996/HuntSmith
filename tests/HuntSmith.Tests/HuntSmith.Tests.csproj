@@ -18,7 +18,7 @@
     <Compile Include="..\..\src\HuntSmith\Services\AppVersionProvider.cs" />
     <Compile Include="..\..\src\HuntSmith\Services\IUpdateInstallerLauncher.cs" />
     <Compile Include="..\..\src\HuntSmith\Services\*BackupService.cs" />
-    <PackageReference Include="log4net" Version="3.6.0" />
+    <PackageReference Include="log4net" Version="3.7.0" />
     <Compile Include="..\..\src\HuntSmith\ViewModels\*.cs" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>

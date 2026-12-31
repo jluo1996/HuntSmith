@@ -32,7 +32,7 @@ public sealed class ModInstallStateStore(string path)
         lock (_gate)
         {
             List<InstalledModState> states = Read();
-            states.RemoveAll(state => Matches(state, installation, mod));
+            _ = states.RemoveAll(state => Matches(state, installation, mod));
             states.Add(new(installation.GameId, NormalizePath(installation.RootPath), mod.Id, mod.Version, files));
             Write(states);
         }
