@@ -27,7 +27,7 @@ public sealed class ModVersionManifest
         foreach ((string? id, string? version) in manifest.Mods)
         {
             if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(version) ||
-                !ModVersion.TryParse(version, out _ ) || !versions.TryAdd(id, version))
+                !ModVersion.TryParse(version, out _) || !versions.TryAdd(id, version))
             {
                 throw new InvalidDataException($"Invalid mod version entry in {path}: {id}.");
             }
@@ -43,7 +43,7 @@ public sealed class ModVersionManifest
             throw new InvalidDataException($"Missing version for mod {modId}.");
         }
 
-        _used.Add(modId);
+        _ = _used.Add(modId);
         return version;
     }
 
