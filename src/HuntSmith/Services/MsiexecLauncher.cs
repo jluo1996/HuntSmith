@@ -11,7 +11,7 @@ public sealed class MsiexecLauncher : IUpdateInstallerLauncher
     {
         try
         {
-            _ = Process.Start(new ProcessStartInfo("msiexec.exe", $"/i \"{msiPath}\" /passive")
+            _ = Process.Start(new ProcessStartInfo("msiexec.exe", $"/i \"{msiPath}\"")
             {
                 UseShellExecute = true,
                 Verb = "runas"

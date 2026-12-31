@@ -308,7 +308,7 @@ public sealed class RiseTests
                 }
             });
 
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(
                 () => handlers[("rise", mod.Id)].InstallAsync(context, cancellation.Token));
             await cancelWhenReplaced.WaitAsync(TimeSpan.FromSeconds(5));
 
@@ -350,7 +350,7 @@ public sealed class RiseTests
             ]);
 
             File.SetAttributes(statePath, File.GetAttributes(statePath) | FileAttributes.ReadOnly);
-            await Assert.ThrowsAnyAsync<UnauthorizedAccessException>(
+            _ = await Assert.ThrowsAnyAsync<UnauthorizedAccessException>(
                 () => handlers[("rise", mod.Id)].InstallAsync(context, default));
 
             Assert.Equal("old payload", await File.ReadAllTextAsync(target));
